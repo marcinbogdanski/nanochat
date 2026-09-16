@@ -530,6 +530,13 @@ while True:
             model_path = os.path.join(checkpoint_dir, f"model_{step:06d}.pt")
             md5sum = os.popen(f"md5sum {model_path}").read().split()[0]
             print0(f"Saved model {model_path} MD5 sum: {md5sum}")
+        for r in range(ddp_world_size):
+            if r == ddp_rank:
+                optim_path = os.path.join(checkpoint_dir, f"optim_{step:06d}_rank{r}.pt")
+                md5sum_optim = os.popen(f"md5sum {optim_path}").read().split()[0]
+                print(f"Saved optim {optim_path} MD5 sum: {md5sum_optim}")
+            if ddp:
+                dist.barrier()
         
 
     # termination conditions (TODO: possibly also add loss explosions etc.)
